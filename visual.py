@@ -16,14 +16,20 @@ class app:
         self.clock = pygame.time.Clock()
         self.fps = 120
 
-        self.running = True
+        self.font = pygame.font.SysFont(None , 36)
 
-    def handle_events(self):
+    def handle_events(self , State):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                self.running = False
-
-    def draw(self , points):
+                State.running = False
+                
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_BACKSPACE:
+                    State.text = State.text[: -1]
+                else:
+                    State.text += event.unicode
+    
+    def draw(self , State):
         def coordinateAxes():
             center = (data.width / 2 , data.height / 2)
             
@@ -56,22 +62,38 @@ class app:
             pygame.draw.line(self.screen , data.black , 
                              y_start , y_end , 1)
             
-        def drawDiagram(points):
-            pygame.draw.lines(self.screen , data.black , False , points , 1)
+        def drawDiagram(State):
+            if State.points == []:
+                pass
+            else:
+                for i in range(len(State.points) - 1):
+
+                    x1 , y1 = State.points[i]
+                    x2 , y2 = State.points[i + 1]
+
+                    if abs(y1 - y2) < 50:   # tránh nối khi nhảy mạnh
+                        pygame.draw.line(self.screen , data.black , 
+                                         (x1 , y1) , (x2 , y2) , 1)
+            
+        def drawText(State):
+            text_render = self.font.render(f"{State.text}" , True , data.black)
+            rect = pygame.Rect(
+                10 ,
+                data.height - 150 ,
+                400 , 
+                50
+            )
+            text_rect = text_render.get_rect(center = rect.center)
+            
+            self.screen.blit(text_render , text_rect)
+            pygame.draw.rect(self.screen , data.black , rect , 3)
             
         self.screen.fill(data.white)
         coordinateAxes()
-        drawDiagram(points)
-
-    def run(self , points):
-        while self.running:
-            self.handle_events()
-            self.draw(points)
-            pygame.display.flip()
-
-            self.clock.tick(self.fps)
-
-        pygame.quit()
-        sys.exit()
+        drawDiagram(State)
+        drawText(State)
+        
+        pygame.display.flip()
+        self.clock.tick(self.fps)
         
 App = app()

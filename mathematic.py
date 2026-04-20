@@ -5,8 +5,10 @@ import sys
 class engine:
     def __init__(self):
         self.functions = {
-            "sin": (self.sin , 1),
-            "cos": (self.cos , 1)
+            "sin" : (self.sin , 1) ,
+            "cos" : (self.cos , 1) ,
+            "ln" : (self.ln , 1) ,
+            "log" : (self.log , 2)
         }
 
         # Mức độ ưu tiên
@@ -19,10 +21,22 @@ class engine:
         }
 
     def sin(self , x):
-        return math.sin(x * math.pi / 180)
+        return math.sin(math.radians(x))
 
     def cos(self , x):
-        return math.cos(x * math.pi / 180)
+        return math.cos(math.radians(x))
+    
+    def ln(self , x):
+        if x <= 0:
+            return 0
+        
+        return math.log(x)
+    
+    def log(self , base , x):
+        if x <= 0 or base <= 0 or base == 1:
+            return 0
+        
+        return math.log(x , base)
 
     def tokenize(self , s):
         tokens = []
@@ -182,51 +196,24 @@ class engine:
         return ""
     
     def replaceVars(self , expr , input):
-        expr = expr.split("x")
-        output = ""
-        
-        for i in range(len(expr) - 1):
-            output += f"{expr[i]} * {input} "
-        
-        return output
+        return expr.replace("x" , f"({input})")
 
     def calculate(self , expr):
         tokens = self.tokenize(expr)
         postfix = self.shuntingYard(tokens)
         return self.evaluate(postfix)
     
-    def getPoints(self , expr , var):
+    def getPoints(self , expr):
         points = []
         
-        if var == "":
-            for px in range(data.number):
-                x = px / 100 - 5
-                y = self.calculate(expr)
-                
-                sx = px
-                sy = (data.height / 2 - y * data.pixel)
-                
-                print(x , y)
-                
-                points.append((sx , sy))
-        else:
-            for px in range(data.number):
-                x = px / 100 - 5
-                
-                if x < data.width / 2:
-                    operation = self.replaceVars(expr , -x)
-                    y = self.calculate(operation)
-                else:
-                    operation = self.replaceVars(expr , x)
-                    y = self.calculate(operation)
-                    
-                
-                sx = px
-                sy = (data.height / 2 - y * data.pixel)
-                
-                print(x , y)
-                
-                points.append((sx , sy))
+        for px in range(data.number):
+            sx = px
+            x = (sx - data.width / 2) / data.pixel
+            operation = self.replaceVars(expr , x)
+            y = self.calculate(operation)
+
+            sy = data.height / 2 - y * data.pixel
+            points.append((sx , sy))
         
         return points
     
